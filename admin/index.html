@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f1e9">
+<title>投稿管理｜故事共创</title>
+<style>
+:root{--paper:#f4f1e9;--ink:#252a25;--muted:#77796f;--green:#405b49;--line:#d8d5ca;--white:#fbfaf6;--red:#9a4638}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}.wrap{width:min(1180px,calc(100% - 36px));margin:auto}.top{padding:20px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{font:16px Georgia,"Songti SC",serif;letter-spacing:.08em;color:var(--green)}button,input,select,textarea{font:inherit}button{cursor:pointer}.btn{border:0;background:var(--green);color:white;padding:10px 18px;font-size:13px}.btn.secondary{background:transparent;color:var(--green);border:1px solid var(--line)}.muted{color:var(--muted);font-size:13px}.login{max-width:420px;margin:12vh auto;background:var(--white);border:1px solid var(--line);padding:34px}.login h1{font:30px "Songti SC",serif;font-weight:500;margin:0 0 8px}.field{margin:18px 0}.field label{display:block;font-size:13px;margin-bottom:7px}.field input,.field textarea,.field select,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);background:transparent;padding:11px 12px;color:var(--ink);outline-color:var(--green)}.login .btn{width:100%;margin-top:8px}.error{color:var(--red);font-size:13px;min-height:22px}.app{padding:28px 0 70px}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}.heading h1{font:34px "Songti SC",serif;font-weight:500;margin:0}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}.stat{border:1px solid var(--line);background:rgba(255,255,255,.35);padding:10px 15px;min-width:90px}.stat b{display:block;font:22px Georgia,serif;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}.toolbar{display:grid;grid-template-columns:1fr 180px;gap:12px;margin-bottom:16px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:18px;align-items:start}.list,.detail{background:var(--white);border:1px solid var(--line)}.list-head,.detail-head{padding:15px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}.items{max-height:70vh;overflow:auto}.item{padding:16px 18px;border-bottom:1px solid #e8e5dc;cursor:pointer}.item:hover,.item.active{background:#f0eee5}.item-title{font:18px "Songti SC",serif;margin-bottom:4px}.item-meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}.pill{display:inline-block;border:1px solid var(--line);padding:2px 8px;font-size:11px;color:var(--green)}.detail-body{padding:20px}.detail-body h2{font:24px "Songti SC",serif;font-weight:500;margin:0 0 4px}.detail-section{padding:17px 0;border-top:1px solid #e8e5dc}.detail-section h3{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 8px;letter-spacing:.08em}.detail-section p{white-space:pre-wrap;margin:0;font-size:14px;overflow-wrap:anywhere}.detail-section textarea{width:100%;min-height:100px;border:1px solid var(--line);padding:10px;background:transparent;resize:vertical}.actions{display:flex;gap:10px;align-items:center;margin-top:14px}.actions select{flex:1;border:1px solid var(--line);background:transparent;padding:10px}.empty{padding:35px 20px;text-align:center;color:var(--muted);font-size:13px}.hidden{display:none!important}@media(max-width:800px){.layout{grid-template-columns:1fr}.items{max-height:42vh}.heading{align-items:start}.toolbar{grid-template-columns:1fr}.detail-body{padding:16px}.wrap{width:calc(100% - 26px)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center"><div class="brand">STORY CO-CREATION　/　投稿管理</div><button id="logout" class="btn secondary hidden">退出登录</button></div></header>
+<section id="loginPanel" class="login">
+<h1>管理后台</h1><p class="muted">请使用管理员账号登录。此入口不开放注册。</p>
+<form id="loginForm">
+<div class="field"><label for="email">邮箱</label><input id="email" type="email" autocomplete="username" required></div>
+<div class="field"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button class="btn" type="submit">登录</button><p id="loginError" class="error"></p>
+</form>
+</section>
+<main id="appPanel" class="app hidden">
+<div class="wrap">
+<div class="heading"><div><h1>故事投稿</h1><div class="muted">所有投稿集中查看，只有管理员账号可以访问。</div></div><button id="refresh" class="btn secondary">刷新列表</button></div>
+<div class="stats">
+<div class="stat"><b id="countAll">0</b><span>全部投稿</span></div>
+<div class="stat"><b id="countNew">0</b><span>待阅读</span></div>
+<div class="stat"><b id="countReading">0</b><span>阅读中</span></div>
+<div class="stat"><b id="countContacted">0</b><span>已联系</span></div>
+</div>
+<div class="toolbar"><input id="search" placeholder="搜索笔名、作品名或联系方式"><select id="filter"><option value="">全部状态</option><option value="new">待阅读</option><option value="reading">阅读中</option><option value="contacted">已联系</option><option value="in_discussion">沟通中</option><option value="closed">已归档</option></select></div>
+<div class="layout">
+<section class="list"><div class="list-head" id="listCount">投稿列表</div><div id="items" class="items"><div class="empty">正在读取投稿…</div></div></section>
+<section class="detail"><div class="detail-head">投稿详情与内部备注</div><div id="detailBody" class="empty">选择左侧一份投稿查看详情。</div></section>
+</div>
+</div>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+const SUPABASE_URL = 'https://sgbzbtglgfhcxvkjrfbx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_m3s0gi9QhBPUb8lwY_sS0g_g4NLO2wn';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+let rows = [];
+let selected = null;
+const labels = {new:'待阅读',reading:'阅读中',contacted:'已联系',in_discussion:'沟通中',closed:'已归档'};
+const safe = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateText = (v) => v ? new Date(v).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '时间未知';
+function showApp(){ $('loginPanel').classList.add('hidden'); $('appPanel').classList.remove('hidden'); $('logout').classList.remove('hidden'); }
+function showLogin(){ $('appPanel').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); $('logout').classList.add('hidden'); }
+async function authorize(session){
+  if(!session){showLogin();return false;}
+  const {data,error}=await supabase.auth.getUser();
+  if(error || data.user?.app_metadata?.role !== 'admin'){
+    await supabase.auth.signOut();
+    showLogin();
+    $('loginError').textContent='该账号尚未获得管理员权限。';
+    return false;
+  }
+  showApp(); await loadRows(); return true;
+}
+async function loadRows(){
+  $('items').innerHTML='<div class="empty">正在读取投稿…</div>';
+  const {data,error}=await supabase.from('story_submissions').select('*').order('created_at',{ascending:false});
+  if(error){$('items').innerHTML='<div class="empty">读取失败：'+safe(error.message)+'</div>';return;}
+  rows=data||[]; updateStats(); renderList();
+}
+function updateStats(){
+  $('countAll').textContent=rows.length;
+  $('countNew').textContent=rows.filter(x=>x.status==='new').length;
+  $('countReading').textContent=rows.filter(x=>x.status==='reading').length;
+  $('countContacted').textContent=rows.filter(x=>x.status==='contacted').length;
+}
+function renderList(){
+  const q=$('search').value.trim().toLowerCase(), f=$('filter').value;
+  const filtered=rows.filter(r=>(!f||r.status===f)&&[r.pen_name,r.work_title,r.contact].some(v=>String(v||'').toLowerCase().includes(q)));
+  $('listCount').textContent='投稿列表 · '+filtered.length+' 份';
+  if(!filtered.length){$('items').innerHTML='<div class="empty">没有符合条件的投稿。</div>';return;}
+  $('items').innerHTML=filtered.map(r=>'<article class="item '+(selected?.id===r.id?'active':'')+'" data-id="'+safe(r.id)+'"><div class="item-title">'+safe(r.work_title)+'</div><div class="item-meta"><span>'+safe(r.pen_name)+'</span><span>'+safe(dateText(r.created_at))+'</span><span class="pill">'+safe(labels[r.status]||r.status)+'</span></div></article>').join('');
+  $('items').querySelectorAll('.item').forEach(el=>el.addEventListener('click',()=>selectRow(el.dataset.id)));
+}
+function selectRow(id){
+  selected=rows.find(r=>r.id===id); if(!selected)return;
+  renderList();
+  const r=selected;
+  $('detailBody').className='detail-body';
+  $('detailBody').innerHTML=`
+    <h2>${safe(r.work_title)}</h2><div class="muted">${safe(r.pen_name)}　·　提交于 ${safe(dateText(r.created_at))}</div>
+    <div class="detail-section"><h3>作者联系方式</h3><p>${safe(r.contact)}</p></div>
+    <div class="detail-section"><h3>故事类型</h3><p>${safe(r.genre||'未填写')}</p></div>
+    <div class="detail-section"><h3>故事简介</h3><p>${safe(r.story_summary)}</p></div>
+    <div class="detail-section"><h3>代表性片段</h3><p>${safe(r.excerpt)}</p></div>
+    <div class="detail-section"><h3>作者介绍 / 创作想法</h3><p>${safe(r.author_intro||'未填写')}</p></div>
+    <div class="detail-section"><h3>感兴趣的合作方式</h3><p>${safe(r.collaboration_interest||'未填写')}</p></div>
+    <div class="detail-section"><h3>其他补充</h3><p>${safe(r.extra_note||'未填写')}</p></div>
+    <div class="detail-section"><h3>处理状态</h3><select id="editStatus" style="width:100%;padding:10px;border:1px solid var(--line);background:transparent">${Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(r.status===k?'selected':'')+'>'+v+'</option>').join('')}</select></div>
+    <div class="detail-section"><h3>内部备注（仅管理员可见）</h3><textarea id="editNote" placeholder="记录阅读意见、联系进度或后续安排…">${safe(r.admin_note||'')}</textarea></div>
+    <div class="actions"><button id="saveDetail" class="btn">保存修改</button><span id="saveMessage" class="muted"></span></div>`;
+  $('saveDetail').addEventListener('click',saveDetail);
+}
+async function saveDetail(){
+  if(!selected)return;
+  const button=$('saveDetail'),msg=$('saveMessage');button.disabled=true;msg.textContent='正在保存…';
+  const {data,error}=await supabase.from('story_submissions').update({
+    status:$('editStatus').value,
+    admin_note:$('editNote').value,
+    updated_at:new Date().toISOString()
+  }).eq('id',selected.id).select().single();
+  button.disabled=false;
+  if(error){msg.textContent='保存失败：'+error.message;return;}
+  const idx=rows.findIndex(r=>r.id===selected.id);if(idx>=0)rows[idx]=data;selected=data;
+  updateStats();renderList();msg.textContent='已保存';
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginError').textContent='';
+  const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error){$('loginError').textContent='登录失败，请检查邮箱和密码。';return;}
+  await authorize(data.session);
+});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();rows=[];selected=null;showLogin();});
+$('refresh').addEventListener('click',loadRows);
+$('search').addEventListener('input',renderList);
+$('filter').addEventListener('change',renderList);
+const {data:{session}}=await supabase.auth.getSession();
+if(session) await authorize(session); else showLogin();
+</script>
+</body>
+</html>
