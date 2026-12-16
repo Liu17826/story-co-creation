@@ -2,19 +2,42 @@
 
 这是一个独立的故事投稿网站项目。
 
-## 当前状态
+## 当前实现
 
-当前版本是静态页面预览，入口文件为 `index.html`，包含：
-- 项目介绍与共创方式
-- 投稿流程说明
-- 手机端适配的投稿表单视觉稿
+- `index.html`：公开投稿页面，手机端适配。
+- `admin.html`：管理员登录与投稿管理页面。
+- Supabase 项目：独立的 `story_submissions` 投稿表；原有 `user_memories` 表未修改。
+- Supabase Edge Function：`submit-story`，负责校验和保存投稿。
+- 管理权限：Supabase Auth 用户的 `app_metadata.role = "admin"`。
+- 数据安全：投稿表启用 RLS；访客不能读取投稿；管理员权限通过服务端签发的 app_metadata 校验。
 
-**注意：目前表单尚未连接后端，不会保存投稿，也不会发送 Bark 通知。请勿将当前页面当作正式投稿入口对外发布。**
+## 当前仍需完成
 
-## 后续开发
+1. 创建或确认一个 Supabase Auth 管理员账号，并将其 `app_metadata.role` 设为 `admin`。
+2. 在 Supabase Edge Function Secrets 中配置 `BARK_KEY`。不要把 Bark Key 写进网页或 GitHub。
+3. 对 Edge Function 做真实提交测试，并确认 Bark 通知送达。
+4. 选择正式托管平台和域名，再测试国内作者访问情况。
 
-1. 接入服务端投稿接口与数据库。
-2. 增加管理员登录及投稿管理页面。
-3. 投稿保存成功后由服务端发送 Bark 通知。
-4. 配置必要的环境变量；Bark Key 只保存在部署平台的服务端环境变量中，不提交到 Git。
-5. 选择并验证适合目标作者访问地区的部署服务与域名方案。
+## 管理员账号配置
+
+在 Supabase Dashboard 的 Authentication → Users 中创建管理员账号。账号创建后，将该用户的 `app_metadata` 设置为：
+
+```json
+{ "role": "admin" }
+```
+
+必须设置在 `app_metadata`，不要放进用户可自行修改的 `user_metadata`。
+
+后台页面：`/admin.html`
+
+## Bark 通知配置
+
+在 Supabase Dashboard → Edge Functions → `submit-story` → Secrets 中添加：
+
+- `BARK_KEY`：你的 Bark 设备 Key
+
+Edge Function 使用服务端环境变量，不会把 Bark Key 暴露给投稿页面。未配置 Bark Key 时，投稿仍可保存，但不会发出通知。
+
+## 重要说明
+
+当前代码已连接 Supabase 数据库与投稿 Edge Function，但尚未完成管理员账号授权、Bark 配置、真实端到端测试和网站托管。因此目前还不能作为正式公开投稿链接发布。
