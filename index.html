@@ -47,6 +47,7 @@
 <div class="section-head"><div class="num">04 / SUBMISSION</div><div><h2>提交你的故事</h2><p class="intro">不需要为了投稿额外完成一部长篇。请分享目前最能代表你的内容。</p></div></div>
 <div class="form-shell">
 <form id="submission">
+<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 <div class="form-grid">
 <div class="field"><label for="penname">笔名 / 昵称 *</label><input id="penname" required placeholder="你希望我们如何称呼你"></div>
 <div class="field"><label for="contact">联系方式 *</label><input id="contact" required placeholder="微信号或邮箱，至少填写一种"></div>
@@ -60,7 +61,7 @@
 </div>
 <div class="notice">我们会将投稿信息用于本次故事阅读与合作联系。具体隐私、版权及权益安排，将在进入实质合作前与作者充分沟通确认。</div>
 <button class="submit" type="submit">提交故事　↗</button>
-<p class="hint" id="form-note">当前为页面设计预览，投稿保存与通知功能尚未接入，暂不能实际提交。</p>
+<p class="hint" id="form-note">提交后，我们会收到你的故事。请确认联系方式填写正确。</p>
 </form>
 </div>
 </section>
@@ -68,7 +69,55 @@
 </main>
 <footer class="footer"><div class="wrap">STORY CO-CREATION　·　原创短篇故事共创计划</div></footer>
 <script>
-document.getElementById('submission').addEventListener('submit',function(e){e.preventDefault();document.getElementById('form-note').textContent='目前仍处于搭建阶段，投稿数据尚未保存。正式开放后，这里会完成安全提交。';});
+const SUPABASE_URL = "https://sgbzbtglgfhcxvkjrfbx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_m3s0gi9QhBPUb8lwY_sS0g_g4NLO2wn";
+const submitForm = document.getElementById('submission');
+const submitButton = submitForm.querySelector('button[type="submit"]');
+const formNote = document.getElementById('form-note');
+
+submitForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!submitForm.reportValidity()) return;
+  submitButton.disabled = true;
+  submitButton.textContent = '正在提交…';
+  formNote.textContent = '正在安全提交，请不要关闭页面。';
+
+  const value = (id) => document.getElementById(id).value.trim();
+  const payload = {
+    pen_name: value('penname'),
+    contact: value('contact'),
+    work_title: value('title'),
+    genre: value('genre'),
+    story_summary: value('summary'),
+    excerpt: value('excerpt'),
+    author_intro: value('about'),
+    collaboration_interest: value('collab'),
+    extra_note: value('note'),
+    website: value('website')
+  };
+
+  try {
+    const response = await fetch(SUPABASE_URL + '/functions/v1/submit-story', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY
+      },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || '提交失败，请稍后重试。');
+    submitForm.reset();
+    formNote.textContent = '投稿已成功提交。感谢你分享故事，我们阅读后如有进一步交流意向，会通过你留下的联系方式联系。';
+    formNote.style.color = '#405b49';
+  } catch (error) {
+    formNote.textContent = error.message || '网络暂时不稳定，请稍后再试。';
+    formNote.style.color = '#9a4638';
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = '提交故事　↗';
+  }
+});
 </script>
 </body>
 </html>
